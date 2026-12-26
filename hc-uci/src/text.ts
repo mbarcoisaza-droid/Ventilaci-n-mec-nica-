@@ -22,7 +22,7 @@ export function evolutionSections(p: Patient, e: Evolution): Section[] {
     if (body) out.push({ id, title, text: `${title}:${inline && !/^(- |[A-ZÍÓ ]+:\n)/.test(body) ? ' ' : '\n'}${body}` });
   };
 
-  const age = ageAt(p.birth, e.date);
+  const age = ageAt(p.birth, e.date) ?? (p.age || null);
   out.push({
     id: 'encabezado', title: 'Encabezado',
     text: `EVOLUCION UNIDAD DE CUIDADOS INTENSIVOS ${e.shift} - ${fmtDate(e.date)}\n${join([p.name.toUpperCase(), age !== null && `EDAD: ${age} AÑOS`, p.doc && `C.C: ${p.doc}`], ', ')}`,

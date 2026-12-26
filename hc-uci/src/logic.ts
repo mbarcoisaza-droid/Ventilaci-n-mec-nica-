@@ -103,10 +103,10 @@ const TEXT_FIELD: Record<SectionId, string> = {
 export const TEXT_SECTIONS: SectionId[] = ['subjetivo', 'objetivo', 'antecedentes', 'problemas', 'cardio', 'resp', 'gastro', 'hemato', 'renal', 'metabolico', 'extremidades', 'neuro', 'analisis'];
 
 export const abxLine = (a: Pick<Abx, 'name' | 'dose' | 'start' | 'end' | 'status'>) =>
-  `${a.name}${a.dose ? ' ' + a.dose : ''}${a.start ? ' fecha inicio: ' + fmtDate(a.start) : ''} - ${a.status === 'activo' ? 'Activo' : `${a.status === 'completado' ? 'Completado' : 'Suspendido'}${a.end ? ' ' + fmtDate(a.end) : ''}`}`;
+  `${a.name}${a.dose ? ' ' + a.dose : ''}${a.start ? ' fecha inicio: ' + fmtDate(a.start) : ''} - ${a.status === 'activo' ? 'Activo' : [{ completado: 'Completado', suspendido: 'Suspendido', finalizado: a.end ? '' : 'Finalizado' }[a.status], fmtDate(a.end)].filter(Boolean).join(' ')}`;
 
 export const microLine = (m: { date: string; sample: string; result: string; germ: string; sens: string }) =>
-  `${fmtDate(m.date)} ${m.sample}: ${[m.result, m.germ, m.sens].filter(Boolean).join(' - ')}`.trim();
+  [[fmtDate(m.date), m.sample].filter(Boolean).join(' '), [m.result, m.germ, m.sens].filter(Boolean).join(' - ')].filter(Boolean).join(m.sample ? ': ' : ' ');
 
 const cap = (s: string) => s.trim().charAt(0).toUpperCase() + s.trim().slice(1);
 const insertByDate = <T extends { date: string }>(list: T[], x: T) => [...list, x].sort((a, b) => a.date.localeCompare(b.date));
@@ -154,9 +154,10 @@ export function integrate(evo: Evolution, novs: Novedad[], opts: { excluded?: Se
       const id = `${n.id}:texto`;
       const add = edited(id, d.text ?? '').trim();
       const before = e.values[key] ?? '';
-      const after = before.trim() && add ? before.trimEnd().replace(key === 'antecedentes' ? /\.$/ : /$^/, '') + (JOIN[key] ?? (/[.!?:]$/.test(before.trimEnd()) ? ' ' : '. ')) + add : before || add;
+      const replace = d.mode === 'reemplazar' && !!add;
+      const after = replace ? add : before.trim() && add ? before.trimEnd().replace(key === 'antecedentes' ? /\.$/ : /$^/, '') + (JOIN[key] ?? (/[.!?:]$/.test(before.trimEnd()) ? ' ' : '. ')) + add : before || add;
       changes.push({ id, nov: n, key, section: FIELD[key].section, label: FIELD[key].label, before, after, edit: add, warning });
-      if (on(id) && add) { e.values[key] = after; e.marks[key] = mark; }
+      if (on(id) && add) { e.values[key] = after; e.marks[key] = mark; if (replace) e.unconfirmed = e.unconfirmed.filter((k) => k !== key); }
     } else {
       const id = `${n.id}:item`;
       const item = { id: uid(), mark };
@@ -337,3 +338,31 @@ export function trendOf(p: Patient, key: string): TrendPoint[] {
 }
 
 export const mapPatient = (d: AppData, id: string, fn: (p: Patient) => Patient): AppData => ({ ...d, patients: d.patients.map((p) => (p.id === id ? fn(p) : p)) });
+
+/** Evolución en la que cae lo que se registra ahora; crea la siguiente libre si hace falta. */
+export function nextSlot(p: Patient, now: string): { date: string; shift: Shift } | null {
+  const h = +now.slice(11, 13);
+  const cur: Shift = h >= 7 && h < 19 ? 'DIA' : 'NOCHE';
+  // la madrugada pertenece al turno de noche del día anterior
+  const date = h < 7 ? new Date(Date.parse(now.slice(0, 10) + 'T12:00Z') - 86400000).toISOString().slice(0, 10) : now.slice(0, 10);
+  const free = (d: string, s: Shift) => !p.evolutions.some((e) => e.date === d && e.shift === s);
+  return free(date, cur) ? { date, shift: cur } : null;
+}
+
+/** ¿El borrador abierto corresponde al turno actual? */
+export const isCurrent = (e: Evolution, now: string) => {
+  if (e.date === now.slice(0, 10)) return true;
+  return e.shift === 'NOCHE' && +now.slice(11, 13) < 12 && new Date(Date.parse(e.date + 'T12:00Z') + 86400000).toISOString().slice(0, 10) === now.slice(0, 10);
+};
+
+/** Agrega al paciente una HC pegada: la de hoy queda como borrador; la anterior, cerrada con su texto original. */
+export function addImported(p: Patient, x: { date: string; shift: Shift; evo: Partial<Evolution> }, raw: string, by: string, now: string): Patient {
+  if (p.evolutions.some((e) => e.date === x.date && e.shift === x.shift)) throw new Error(`Ya hay una evolución del ${fmtDate(x.date)} en ese turno.`);
+  const past = x.date < now.slice(0, 10);
+  if (!past && draftOf(p)) throw new Error('Ya hay una evolución en borrador para hoy.');
+  const e: Evolution = {
+    id: uid(), date: x.date, shift: x.shift, status: past ? 'final' : 'borrador', values: {}, valueAt: {}, marks: {}, unconfirmed: [], dx: [], micro: [], abx: [], drains: [], events: [], todos: [], signers: [], addenda: [],
+    createdAt: now, createdBy: by, ...x.evo, ...(past ? { finalizedAt: now, finalizedBy: `${by} (HC pegada)`, frozen: [{ id: 'original', title: 'HC pegada', text: raw.trim() }] } : {}),
+  };
+  return { ...p, evolutions: [...p.evolutions, e], log: [...p.log, { at: now, by, evo: e.id, action: 'Pegó', what: `HC del ${fmtDate(x.date)}` }] };
+}

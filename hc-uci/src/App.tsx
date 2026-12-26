@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BEDS, Patient, uid } from './model';
+import { BEDS, Patient } from './model';
 import { draftOf, lastEvolution, pendingOf, sorted, value } from './logic';
-import { ageAt, fmtDate, nowLocal, plain, stay, today } from './util';
+import { ageAt, fmtDate, plain, stay, today } from './util';
 import { AppCtx, L, Modal } from './ui';
 import { useVault } from './vault';
 import { Gate, WhoAmI } from './Gate';
 import { PatientView } from './PatientView';
 import { SettingsView } from './SettingsView';
 import { demoPatient } from './demo';
+import { AdmitDialog } from './AdmitDialog';
 
 export default function App() {
   const v = useVault();
@@ -82,10 +83,7 @@ function Beds({ patients, open, add, by }: { patients: Patient[]; open: (id: str
           {!old.length && <p className="muted">Sin resultados.</p>}
         </section>
       )}
-      {bed !== null && <PatientForm title={`Ingresar en cama ${bed}`} cta="Ingresar" onClose={() => setBed(null)} onSave={(x) => {
-        const p: Patient = { id: uid(), ...x, bed, evolutions: [], novedades: [], series: [], log: [{ at: nowLocal(), by, action: 'Ingresó', what: `Cama ${bed}` }] };
-        add(p); setBed(null); open(p.id);
-      }} />}
+      {bed !== null && <AdmitDialog bed={bed} onClose={() => setBed(null)} onDone={(p) => { add(p); setBed(null); open(p.id); }} />}
     </>
   );
 }
@@ -99,7 +97,7 @@ function BedCard({ p, open }: { p: Patient; open: () => void }) {
   // soporte de la última evolución que lo registre, con su fecha si no es de hoy
   const vent = sorted(p).reverse().find((x) => x.values.modo?.trim());
   const stamp = (x: { date: string }) => (x.date === t ? '' : ` (${fmtDate(x.date).slice(0, 5)})`);
-  const age = ageAt(p.birth, t);
+  const age = ageAt(p.birth, t) ?? (p.age || null);
   return (
     <button className="bed" onClick={open}>
       <span className="bednum">{p.bed}</span>
@@ -116,7 +114,7 @@ function BedCard({ p, open }: { p: Patient; open: () => void }) {
 }
 
 type PF = Pick<Patient, 'name' | 'doc' | 'birth' | 'admitted'>;
-export function PatientForm({ title, cta, init, onClose, onSave }: { title: string; cta: string; init?: PF; onClose: () => void; onSave: (p: PF) => void }) {
+export function PatientForm({ title, cta, init, allowNoBirth, onClose, onSave }: { title: string; cta: string; init?: PF; allowNoBirth?: boolean; onClose: () => void; onSave: (p: PF) => void }) {
   const [x, setX] = useState<PF>(init ?? { name: '', doc: '', birth: '', admitted: today() });
   const set = (k: keyof PF) => (e: React.ChangeEvent<HTMLInputElement>) => setX({ ...x, [k]: e.target.value });
   return (
@@ -124,7 +122,7 @@ export function PatientForm({ title, cta, init, onClose, onSave }: { title: stri
       <form className="stack" onSubmit={(e) => { e.preventDefault(); onSave({ ...x, name: x.name.trim(), doc: x.doc.trim() }); }}>
         <L label="Nombre completo"><input required autoFocus autoComplete="off" value={x.name} onChange={set('name')} /></L>
         <L label="Cédula"><input inputMode="numeric" autoComplete="off" value={x.doc} onChange={set('doc')} /></L>
-        <L label="Fecha de nacimiento" hint={ageAt(x.birth, today()) !== null ? `${ageAt(x.birth, today())} años` : undefined}><input type="date" required max={today()} value={x.birth} onChange={set('birth')} /></L>
+        <L label="Fecha de nacimiento" hint={ageAt(x.birth, today()) !== null ? `${ageAt(x.birth, today())} años` : undefined}><input type="date" required={!allowNoBirth} max={today()} value={x.birth} onChange={set('birth')} /></L>
         <L label="Ingreso a UCI"><input type="date" required max={today()} value={x.admitted} onChange={set('admitted')} /></L>
         <button className="primary">{cta}</button>
       </form>

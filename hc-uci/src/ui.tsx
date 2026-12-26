@@ -48,7 +48,7 @@ export function FieldInput({ f, value, onChange, label, describedBy }: { f: Fiel
   );
 }
 
-export function Area({ value, onChange, rows = 2, ...rest }: { value: string; onChange: (v: string) => void; rows?: number; 'aria-label'?: string; 'aria-describedby'?: string; autoComplete?: string }) {
+export function Area({ value, onChange, rows = 2, ...rest }: { value: string; onChange: (v: string) => void; rows?: number; placeholder?: string; 'aria-label'?: string; 'aria-describedby'?: string; autoComplete?: string }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { const t = ref.current!; t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px`; }, [value]);
   return <textarea ref={ref} rows={rows} value={value} onChange={(e) => onChange(e.target.value)} {...rest} />;

@@ -42,6 +42,7 @@ function procDates(text: string): Map<string, Set<string>> {
   }
   return out;
 }
+const GERMS = /\b(?:staphylococcus|streptococcus|enterococcus|escherichia|klebsiella|pseudomonas|acinetobacter|enterobacter|serratia|proteus|stenotrophomonas|candida|aspergillus)\s+[a-z]+/gi;
 const human = (s: Set<string>) => [...s].map((d) => d.split('-').reverse().join('.')).join(', ');
 
 export function check(p: Patient, e: Evolution, ranges: Ranges = {}): Alert[] {
@@ -94,7 +95,7 @@ export function check(p: Patient, e: Evolution, ranges: Ranges = {}): Alert[] {
   const said = plain(`${analysis}\n${dx}`);
   const seen = new Set<string>();
   for (const m of e.micro)
-    for (const g of m.germ.split(/[,;+/]| y | e /).map((s) => s.trim()).filter(Boolean)) {
+    for (const g of (m.germ || (m.result.match(GERMS) ?? []).join(',')).split(/[,;+/]| y | e /).map((s) => s.trim()).filter(Boolean)) {
       const w = plain(g).split(/\s+/);
       if (seen.has(w.slice(0, 2).join(' '))) continue;
       seen.add(w.slice(0, 2).join(' '));

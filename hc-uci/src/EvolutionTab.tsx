@@ -59,7 +59,7 @@ function Editor({ p, e, go }: { p: Patient; e: Evolution; go: (t: Tab) => void }
   const prev = previousOf(p, e);
   const patch = (what: string, fn: (x: Evolution) => Partial<Evolution>, from = '', to = '') => edit((q, by, now) => editEvolution(q, e.id, (x) => ({ ...x, ...fn(x) }), { at: now, by, action: 'Editó', what, from, to }));
   const confirmKeys = (keys: string[]) => patch(`Confirmó ${keys.map((k) => FIELD[k].label).join(', ')}`, (x) => ({ unconfirmed: x.unconfirmed.filter((k) => !keys.includes(k)) }));
-  const jump = (s: string) => { if (s === 'novedades') return go('Novedades'); const el = document.getElementById('s-' + s); el?.scrollIntoView({ behavior: 'smooth', block: 'start' }); el?.focus({ preventScroll: true }); };
+  const jump = (s: string) => { if (s === 'novedades') return go('Dictar'); const el = document.getElementById('s-' + s); el?.scrollIntoView({ behavior: 'smooth', block: 'start' }); el?.focus({ preventScroll: true }); };
 
   const row = (f: Field) => {
     const v = e.values[f.key] ?? '';
@@ -249,7 +249,7 @@ function AbxList({ e, patch }: { e: Evolution; patch: Patch }) {
             <L label="Nombre"><input value={a.name} onChange={upd(a.id, 'name', 'nombre', a.name)} /></L>
             <L label="Dosis"><input value={a.dose} onChange={upd(a.id, 'dose', 'dosis', a.dose)} /></L>
             <L label="Inicio"><input type="date" value={a.start} onChange={upd(a.id, 'start', 'inicio', a.start)} /></L>
-            <L label="Estado"><select value={a.status} onChange={(ev) => { const status = ev.target.value as AbxStatus; patch(`Antibiótico ${a.name}: estado`, (x) => ({ abx: repl(x.abx, a.id, { status, end: status === 'activo' ? '' : a.end || x.date }) }), a.status, status); }}><option value="activo">Activo</option><option value="suspendido">Suspendido</option><option value="completado">Completado</option></select></L>
+            <L label="Estado"><select value={a.status} onChange={(ev) => { const status = ev.target.value as AbxStatus; patch(`Antibiótico ${a.name}: estado`, (x) => ({ abx: repl(x.abx, a.id, { status, end: status === 'activo' ? '' : a.end || x.date }) }), a.status, status); }}><option value="activo">Activo</option><option value="suspendido">Suspendido</option><option value="completado">Completado</option><option value="finalizado">Finalizado</option></select></L>
             {a.status !== 'activo' && <L label="Fin"><input type="date" value={a.end} onChange={upd(a.id, 'end', 'fin', a.end)} /></L>}
           </div>
           <button className="small" onClick={() => patch('Quitó antibiótico', (x) => ({ abx: x.abx.filter((y) => y.id !== a.id) }), a.name)}>Quitar</button>

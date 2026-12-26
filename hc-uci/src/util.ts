@@ -44,7 +44,7 @@ export function show(key: string, raw?: string): string {
   const n = num(key, s);
   if (n === null) return s;
   if (FIELD[key]?.type === 'int') return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  if (key === 'fio2') return String(n);
+  if (key === 'fio2') return n.toFixed(2);
   return s.replace(',', '.');
 }
 
@@ -65,3 +65,6 @@ export const endDot = (s: string) => {
   const t = s.trim();
   return !t || /[.!?:]$/.test(t) ? t : t + '.';
 };
+
+/** Identificador estable a partir de un texto, sin dos puntos. */
+export const normalizeKey = (s: string) => plain(s).replace(/[^a-z0-9]+/g, '-');

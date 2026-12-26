@@ -37,6 +37,7 @@ function summary(n: Novedad, dx: Dx[], abx: Abx[]): string {
   }
 }
 
+/** Registro con formularios y novedades sin integrar, para quien no dicta. */
 export function NovedadesTab({ p, go }: { p: Patient; go: (t: Tab) => void }) {
   const [form, setForm] = useState<{ tpl: Tpl; nov?: Novedad } | null>(null);
   const [menu, setMenu] = useState(false);
@@ -61,12 +62,11 @@ export function NovedadesTab({ p, go }: { p: Patient; go: (t: Tab) => void }) {
   return (
     <>
       <div className="row">
-        <button className="primary big" onClick={() => setMenu(true)}>+ Agregar novedad</button>
-        <button className="big" disabled={!pend.length} onClick={() => (draft ? setPreview(true) : setCreate(true))}>Integrar a la HC{pend.length > 0 && ` (${pend.length})`}</button>
+        <button onClick={() => setMenu(true)}>Agregar con formulario</button>
+        <button className={pend.length ? 'primary' : ''} hidden={!pend.length} onClick={() => (draft ? setPreview(true) : setCreate(true))}>Integrar a la HC{pend.length > 0 && ` (${pend.length})`}</button>
       </div>
-      <section className="card">
+      {pend.length > 0 && <section className="card">
         <h2>Sin integrar</h2>
-        {!pend.length && <p className="muted">No hay novedades pendientes.</p>}
         <ul className="novs">
           {pend.map((n) => (
             <li key={n.id}>
@@ -75,7 +75,7 @@ export function NovedadesTab({ p, go }: { p: Patient; go: (t: Tab) => void }) {
             </li>
           ))}
         </ul>
-      </section>
+      </section>}
       {done.length > 0 && (
         <details className="card">
           <summary>Integradas y descartadas ({done.length})</summary>
@@ -96,7 +96,7 @@ export function NovedadesTab({ p, go }: { p: Patient; go: (t: Tab) => void }) {
       )}
       {form && <NovForm p={p} tpl={form.tpl} nov={form.nov} onClose={() => setForm(null)} />}
       {create && <NewEvolution p={p} onClose={() => setCreate(false)} onDone={() => { setCreate(false); setPreview(true); }} />}
-      {preview && draft && <Preview p={p} onClose={() => setPreview(false)} onDone={() => { setPreview(false); go('Evolución de hoy'); }} />}
+      {preview && draft && <Preview p={p} onClose={() => setPreview(false)} onDone={() => { setPreview(false); go('HC de hoy'); }} />}
     </>
   );
 }

@@ -4,20 +4,20 @@ import { draftOf, pendingOf } from './logic';
 import { ageAt, fmtDate, nowLocal, stay, today } from './util';
 import { L, Modal, useApp, usePatientEdit } from './ui';
 import { PatientForm } from './App';
-import { NovedadesTab } from './NovedadesTab';
+import { DictarTab } from './DictarTab';
 import { EvolutionTab } from './EvolutionTab';
 import { HistoryTab } from './HistoryTab';
 import { TrendsTab } from './TrendsTab';
 
-const TABS = ['Novedades', 'Evolución de hoy', 'Historial', 'Tendencias'] as const;
+const TABS = ['Dictar', 'HC de hoy', 'Historial', 'Tendencias'] as const;
 export type Tab = (typeof TABS)[number];
 
 export function PatientView({ p, back }: { p: Patient; back: () => void }) {
-  const [tab, setTab] = useState<Tab>('Novedades');
+  const [tab, setTab] = useState<Tab>('Dictar');
   const [dlg, setDlg] = useState<'' | 'datos' | 'cama' | 'egreso'>('');
   const edit = usePatientEdit(p.id);
   const n = pendingOf(p).length;
-  const age = ageAt(p.birth, today());
+  const age = ageAt(p.birth, today()) ?? (p.age || null);
   return (
     <>
       <div className="phead no-print">
@@ -33,14 +33,14 @@ export function PatientView({ p, back }: { p: Patient; back: () => void }) {
         </div>
       </div>
       <div className="tabs no-print" role="tablist">
-        {TABS.map((t) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{t}{t === 'Novedades' && n > 0 && <span className="count">{n}</span>}</button>)}
+        {TABS.map((t) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{t}{t === 'Dictar' && n > 0 && <span className="count">{n}</span>}</button>)}
       </div>
-      {tab === 'Novedades' && <NovedadesTab p={p} go={setTab} />}
-      {tab === 'Evolución de hoy' && <EvolutionTab p={p} go={setTab} />}
+      {tab === 'Dictar' && <DictarTab p={p} go={setTab} />}
+      {tab === 'HC de hoy' && <EvolutionTab p={p} go={setTab} />}
       {tab === 'Historial' && <HistoryTab p={p} />}
       {tab === 'Tendencias' && <TrendsTab p={p} />}
 
-      {dlg === 'datos' && <PatientForm title="Datos del paciente" cta="Guardar" init={p} onClose={() => setDlg('')} onSave={(x) => {
+      {dlg === 'datos' && <PatientForm title="Datos del paciente" cta="Guardar" init={p} allowNoBirth={!!p.age} onClose={() => setDlg('')} onSave={(x) => {
         const f = (o: typeof x) => [o.name, o.doc, fmtDate(o.birth), fmtDate(o.admitted)].join(' · ');
         edit((q, by, now) => ({ ...q, name: x.name, doc: x.doc, birth: x.birth, admitted: x.admitted, log: f(q) === f(x) ? q.log : [...q.log, { at: now, by, action: 'Editó', what: 'Datos del paciente', from: f(q), to: f(x) }] }));
         setDlg('');

@@ -133,12 +133,14 @@ export function useVault() {
     const t = setInterval(test, 5000);
     const evs = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
     evs.forEach((e) => window.addEventListener(e, touch, { passive: true }));
+    window.addEventListener('hc-activity', touch);
     document.addEventListener('visibilitychange', vis);
     const leave = (e: BeforeUnloadEvent) => { if (dirty.current || running.current) e.preventDefault(); };
     window.addEventListener('beforeunload', leave);
     return () => {
       clearInterval(t);
       evs.forEach((e) => window.removeEventListener(e, touch));
+      window.removeEventListener('hc-activity', touch);
       document.removeEventListener('visibilitychange', vis);
       window.removeEventListener('beforeunload', leave);
     };

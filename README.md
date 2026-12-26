@@ -42,18 +42,20 @@ Código: `kaplan/src/` (lógica en `plan.ts`, `alarms.ts`, `io.ts`; pruebas en `
 En `hc-uci/` hay una tercera aplicación, independiente: evoluciones diarias de una UCI de 10 camas. Se publica en `…/ventilaci-n-mec-nica-/hc-uci/` y también existe como archivo único, `HC-UCI.html`.
 
 1. Cree la contraseña (si se olvida, los datos no se recuperan) y elija quién registra.
-2. Pulse una cama libre para ingresar al paciente. En la primera evolución puede pegar la lista numerada de diagnósticos.
-3. Durante el turno use **+ Agregar novedad**: signos, laboratorios, cultivos, antibióticos, diagnósticos, procedimientos, pendientes o texto libre.
-4. **Integrar a la HC** muestra el antes y el después de cada cambio; lo que no se marca sigue pendiente.
-5. En **Evolución de hoy** confirme lo copiado del día anterior, revise los avisos y finalice. Luego copie el texto, imprima o descargue Word.
+2. Pulse una cama libre y **pegue la última HC** del paciente: se separa sola en diagnósticos, examen, antibióticos, cultivos y plan.
+3. Pulse **Dictar** y diga los cambios del día sin orden fijo: «tensión arterial 130 sobre 60, sodio 148, abdomen blando, se suspende vancomicina». A la derecha se ve la HC con lo nuevo resaltado.
+4. Revise los datos reconocidos y pulse **Integrar a la HC**. Lo que no se reconoce no se descarta: la app pregunta en qué sección va.
+5. Si el resto no cambió, lea la HC y pulse **Lo demás sigue igual**. Luego **Copiar**.
 6. Descargue una copia de seguridad cifrada con frecuencia: *Configuración → Descargar copia*.
 
+- **Voz:** la transcribe el navegador. Chrome y Edge envían el audio a Google o Microsoft, salvo que esté instalada la voz en español del equipo. No dicte nombres ni cédulas. La interpretación del texto se hace en el dispositivo con reglas fijas, sin IA externa.
+- Al dictar un análisis los números quedan como texto; una pausa y el nombre de otro dato («sodio 148») vuelve a los valores.
 - La evolución nueva conserva diagnósticos, antecedentes, microbiología y antibióticos; deja en blanco signos, laboratorios, balances y subjetivo; y marca `[SIN CONFIRMAR]` el examen y el plan hasta que alguien los revise.
 - Los datos quedan solo en el dispositivo, cifrados (PBKDF2 + AES-GCM), sin servidor. Bloqueo a los 10 minutos sin actividad. La contraseña es una sola por dispositivo: el autor se elige de una lista, no es una firma electrónica.
 - Los avisos de coherencia no bloquean, no diagnostican y no sugieren tratamiento. No reemplaza la historia clínica oficial de la institución.
 - **No suba datos de pacientes a este repositorio.** Pruebas y ejemplos usan solo datos ficticios.
 
-Código: `hc-uci/src/` (lógica en `logic.ts`, avisos en `checks.ts`, documento en `text.ts`; pruebas en `hc.test.ts`). Tras cambiarlo: `npm run build:hc && cp dist-hc/hc-uci/index.html HC-UCI.html`.
+Código: `hc-uci/src/` (dictado en `dictado.ts` y `voz.ts`, lectura de una HC pegada en `importar.ts`, lógica en `logic.ts`, avisos en `checks.ts`, documento en `text.ts`; pruebas en `*.test.ts`). Tras cambiarlo: `npm run build:hc && cp dist-hc/hc-uci/index.html HC-UCI.html`.
 
 ## Uso para desarrollo
 

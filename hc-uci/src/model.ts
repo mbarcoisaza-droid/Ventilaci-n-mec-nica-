@@ -128,7 +128,7 @@ export interface Mark { at: string; by: string; nov: string }
 
 export interface Dx { id: string; level: 0 | 1; text: string; resolved?: boolean; mark?: Mark }
 export interface Micro { id: string; date: string; sample: string; result: string; germ: string; sens: string; mark?: Mark }
-export type AbxStatus = 'activo' | 'suspendido' | 'completado';
+export type AbxStatus = 'activo' | 'suspendido' | 'completado' | 'finalizado';
 export interface Abx { id: string; name: string; dose: string; start: string; end: string; status: AbxStatus; mark?: Mark }
 export interface Drain { id: string; name: string; cc: string; mark?: Mark }
 export type EventKind = 'Procedimiento' | 'Imagen' | 'Interconsulta';
@@ -188,6 +188,10 @@ export interface Patient {
   name: string;
   doc: string;
   birth: string;
+  /** edad escrita en la HC importada, cuando no hay fecha de nacimiento */
+  age?: string;
+  /** dictado aún sin integrar */
+  dictation?: string;
   bed: number | null;
   admitted: string;
   discharged?: string;
@@ -204,7 +208,7 @@ export interface AppData {
   version: 1;
   patients: Patient[];
   professionals: Professional[];
-  settings: { ranges: Record<string, [number, number]>; normals: Record<string, string>; theme: 'auto' | 'claro' | 'oscuro' };
+  settings: { ranges: Record<string, [number, number]>; normals: Record<string, string>; theme: 'auto' | 'claro' | 'oscuro'; voiceOk?: boolean };
 }
 
 export const BEDS = 10;

@@ -217,7 +217,7 @@ describe('documento final', () => {
       CARDIOVASCULAR: Frecuencia cardiaca: 92 latidos por minuto. Tensión arterial: 120/60 mmHg. Tensión arterial media: 80 mmHg.
       Ritmo sinusal. Llenado capilar menor a 2 segundos.
 
-      RESPIRATORIO: Modo Presión Soporte, Frecuencia respiratoria: 18 respiraciones por minuto. Saturación de oxígeno: 95%. Fracción inspirada de oxígeno: 0.3. PEEP: 6. // Murmullo vesicular presente.
+      RESPIRATORIO: Modo Presión Soporte, Frecuencia respiratoria: 18 respiraciones por minuto. Saturación de oxígeno: 95%. Fracción inspirada de oxígeno: 0.30. PEEP: 6. // Murmullo vesicular presente.
 
       GASTROINTESTINAL: Abdomen blando. - Dren Blake 60 cc - Vía oral 200 cc - Fórmula polimérica 35 cc/h
 
