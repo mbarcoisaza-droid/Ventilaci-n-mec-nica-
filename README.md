@@ -37,6 +37,24 @@ En `kaplan/` hay una segunda aplicación, independiente del simulador: **Plan Ka
 
 Código: `kaplan/src/` (lógica en `plan.ts`, `alarms.ts`, `io.ts`; pruebas en `plan.test.ts`). Recursos estáticos en `public/kaplan/`.
 
+## HC UCI (evoluciones diarias)
+
+En `hc-uci/` hay una tercera aplicación, independiente: evoluciones diarias de una UCI de 10 camas. Se publica en `…/ventilaci-n-mec-nica-/hc-uci/` y también existe como archivo único, `HC-UCI.html`.
+
+1. Cree la contraseña (si se olvida, los datos no se recuperan) y elija quién registra.
+2. Pulse una cama libre para ingresar al paciente. En la primera evolución puede pegar la lista numerada de diagnósticos.
+3. Durante el turno use **+ Agregar novedad**: signos, laboratorios, cultivos, antibióticos, diagnósticos, procedimientos, pendientes o texto libre.
+4. **Integrar a la HC** muestra el antes y el después de cada cambio; lo que no se marca sigue pendiente.
+5. En **Evolución de hoy** confirme lo copiado del día anterior, revise los avisos y finalice. Luego copie el texto, imprima o descargue Word.
+6. Descargue una copia de seguridad cifrada con frecuencia: *Configuración → Descargar copia*.
+
+- La evolución nueva conserva diagnósticos, antecedentes, microbiología y antibióticos; deja en blanco signos, laboratorios, balances y subjetivo; y marca `[SIN CONFIRMAR]` el examen y el plan hasta que alguien los revise.
+- Los datos quedan solo en el dispositivo, cifrados (PBKDF2 + AES-GCM), sin servidor. Bloqueo a los 10 minutos sin actividad. La contraseña es una sola por dispositivo: el autor se elige de una lista, no es una firma electrónica.
+- Los avisos de coherencia no bloquean, no diagnostican y no sugieren tratamiento. No reemplaza la historia clínica oficial de la institución.
+- **No suba datos de pacientes a este repositorio.** Pruebas y ejemplos usan solo datos ficticios.
+
+Código: `hc-uci/src/` (lógica en `logic.ts`, avisos en `checks.ts`, documento en `text.ts`; pruebas en `hc.test.ts`). Tras cambiarlo: `npm run build:hc && cp dist-hc/hc-uci/index.html HC-UCI.html`.
+
 ## Uso para desarrollo
 
 ```bash
