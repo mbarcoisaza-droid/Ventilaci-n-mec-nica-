@@ -24,8 +24,8 @@ self.addEventListener('fetch', (e) => {
   const sameOrigin = url.origin === self.location.origin;
   const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (!sameOrigin && !isFont) return;
-  // el Plan Kaplan (/kaplan/) tiene su propio service worker
-  if (sameOrigin && url.pathname.includes('/kaplan/')) return;
+  // el Plan Kaplan (/kaplan/) y HC UCI (/hc-uci/) tienen su propio service worker
+  if (sameOrigin && (url.pathname.includes('/kaplan/') || url.pathname.includes('/hc-uci/'))) return;
 
   if (req.mode === 'navigate') {
     e.respondWith(
